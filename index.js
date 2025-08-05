@@ -9,6 +9,19 @@ const PORT = process.env.PORT || 3030
 app.use(express.json())
 
 // Apply cors with domains from .env later
+// const corsList = process.env.ORIGINS.split(',') || []
+// const corsOptions = {
+//   origin: function (origin, callback) {
+//     if (!origin) {
+//         callback('Origin is not allowed')
+//     }
+//     if (!corsList.includes(origin)) {
+//         callback('Origin is not allowed')
+//     }
+//     callback(true)
+//   }
+// }
+
 app.use(cors())
 
 // mongo db connections
