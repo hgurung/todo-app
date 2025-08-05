@@ -9,20 +9,19 @@ const PORT = process.env.PORT || 3030
 app.use(express.json())
 
 // Apply cors with domains from .env later
-// const corsList = process.env.ORIGINS.split(',') || []
-// const corsOptions = {
-//   origin: function (origin, callback) {
-//     if (!origin) {
-//         callback('Origin is not allowed')
-//     }
-//     if (!corsList.includes(origin)) {
-//         callback('Origin is not allowed')
-//     }
-//     callback(true)
-//   }
-// }
+const whiteListedUrls = process.env.ORIGINS.split(',') || []
 
-app.use(cors())
+const corsOptions = {
+    origin: function(origin, callback) {
+        if (!origin || whiteListedUrls.includes(origin)) {
+            callback(null, true); // allow request
+        } else {
+            callback(new Error('Cors issue. Domain not allowed')); // block request
+        }
+    }
+}
+
+app.use(cors(corsOptions))
 
 // mongo db connections
 const setupDB = require('./db/conn')
@@ -39,8 +38,6 @@ app.use('/api', validateToken, router)
 app.use(errors())
 
 app.get('/', async (req, res) => {
-    const todosData = await Todos.find()
-    console.log('todosData', todosData)
     res.status(200).send('<h1>Welcome to API Server</h1>')
 })
 
